@@ -24,6 +24,7 @@ species sites, `emobase-deploy`.
 | `fe` | Portal web UI (`ghcr.io/emobase/emobase-portal-web`) |
 | `genomicsservice` | Genomics API (`ghcr.io/emobase/emobase-genomics`) |
 | `genomicsworker-1/2` | Async upload/JBrowse2/BLAST jobs |
+| `keycloak` | Identity provider for the portal and every species stack |
 | `nginx` | Public entrypoint and reverse proxy |
 | `blast` | SequenceServer BLAST UI |
 | `setup-jbrowse2-web` | One-shot JBrowse2 web-root initialisation |
@@ -46,6 +47,7 @@ The portal serves:
 | `/api/genomicsservice/v1/` | `genomicsservice:8080` |
 | `/jbrowse/` | JBrowse2 data volume |
 | `/blast/` | `blast:4567` |
+| `/keycloak/` | `keycloak:8080` |
 
 ## Prerequisites
 
