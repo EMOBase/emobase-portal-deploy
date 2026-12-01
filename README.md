@@ -31,8 +31,11 @@ species sites, `emobase-deploy`.
 | `migrate-genomics-db` / `migrate-genomics-es` | One-shot genomics migrations |
 
 The portal connects to this server's `emobase-infra` over the shared
-`emobase-infra` Docker network using the service names `mysql`, `keycloak` and
-`elasticsearch`. Keycloak is also reachable at `KEYCLOAK_PUBLIC_URL`.
+`emobase-infra` Docker network as `mysql` and `elasticsearch`. Keycloak is a
+container in this stack: it joins the same network under the
+alias `keycloak` so species stacks consume it, and it publishes no host port.
+The portal reaches it internally at `KEYCLOAK_INTERNAL_URL`; browsers use
+`KEYCLOAK_PUBLIC_URL`, served by nginx at `/keycloak/`.
 
 Elasticsearch is shared with every species stack. The portal writes its indices
 under the `EMOBASE_GENOMICS_ELASTICSEARCH__INDEX_PREFIX` (default `genomics`),
