@@ -54,9 +54,7 @@ COCO_USERNAME=coco
 COCO_PASSWORD=...
 ```
 
-The `coco` seed password is permanent and stored in `.env` for support access;
-treat it as a secret. Keycloak runs in this stack and uses the `keycloak`
-database in infra MySQL.
+Keycloak runs in this stack and uses the `keycloak` database in infra MySQL.
 The `.env` also contains the `genomics` Elasticsearch index prefix and
 `MYSQL_ROOT_PASSWORD` read from `../infra/.env`.
 Elasticsearch itself is reached at `elasticsearch:9200` on the shared network.
