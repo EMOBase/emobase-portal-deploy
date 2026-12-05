@@ -147,7 +147,7 @@ ORIGIN="${ORIGIN%/}"
 
 CLIENT_SECRET="${CLIENT_SECRET:-$(generate_secret_key 32)}"
 COCO_PASSWORD="${COCO_PASSWORD:-$(generate_password)}"
-COCO_EMAIL="${COCO_USERNAME}@example.invalid"
+COCO_EMAIL="${COCO_USERNAME}@example.org"
 COCO_FIRST_NAME="Community"
 COCO_LAST_NAME="Coordinator"
 
