@@ -10,8 +10,7 @@
 # scripts/allow-origin.sh to add another origin to an existing realm.
 #
 # The script is safe to re-run: it updates the client secret, adds the origin
-# if missing, and resets the seed user's temporary password unless
-# --keep-password is set.
+# if missing, and resets the seed user's password unless --keep-password is set.
 #
 # Requires python3 on the Docker host and a running Keycloak container.
 
@@ -261,8 +260,7 @@ fi
 if [[ "$user_created" == true || "$KEEP_PASSWORD" != true ]]; then
   kcadm set-password -r "$REALM" \
     --username "$COCO_USERNAME" \
-    --new-password "$COCO_PASSWORD" \
-    --temporary >/dev/null
+    --new-password "$COCO_PASSWORD" >/dev/null
 fi
 
 # User-management permissions for the seed user.
@@ -285,7 +283,7 @@ EOF
 if [[ "$QUIET" != true ]]; then
   echo "   Client secret: ${CLIENT_SECRET}"
   if [[ "$user_created" == true || "$KEEP_PASSWORD" != true ]]; then
-    echo "   Seed user:     ${COCO_USERNAME} / ${COCO_PASSWORD} (temporary)"
+    echo "   Seed user:     ${COCO_USERNAME} / ${COCO_PASSWORD} (permanent)"
   else
     echo "   Seed user:     ${COCO_USERNAME} (existing password kept)"
   fi
