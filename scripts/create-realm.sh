@@ -147,6 +147,9 @@ ORIGIN="${ORIGIN%/}"
 
 CLIENT_SECRET="${CLIENT_SECRET:-$(generate_secret_key 32)}"
 COCO_PASSWORD="${COCO_PASSWORD:-$(generate_password)}"
+COCO_EMAIL="${COCO_USERNAME}@example.invalid"
+COCO_FIRST_NAME="Community"
+COCO_LAST_NAME="Coordinator"
 
 KEYCLOAK_ADMIN=$(read_env_value .env KEYCLOAK_ADMIN || true)
 KEYCLOAK_ADMIN="${KEYCLOAK_ADMIN:-admin}"
@@ -243,18 +246,41 @@ fi
 user_uuid=$(kcadm get users -r "$REALM" -q username="$COCO_USERNAME" \
   --fields id --format csv --noquotes | tail -n1 | tr -d '\r')
 
+# Keycloak's default user profile requires email, firstName and lastName.
+# Fill placeholders so the seed login does not stop at VERIFY_PROFILE.
 user_created=false
 if [[ -z "$user_uuid" ]]; then
   kcadm create users -r "$REALM" \
     -s username="$COCO_USERNAME" \
+    -s email="$COCO_EMAIL" \
+    -s firstName="$COCO_FIRST_NAME" \
+    -s lastName="$COCO_LAST_NAME" \
     -s enabled=true \
     -s emailVerified=true >/dev/null
   user_created=true
   echo "✅ Created seed user '$COCO_USERNAME'."
-elif [[ "$KEEP_PASSWORD" == true ]]; then
-  echo "ℹ️  Seed user '$COCO_USERNAME' already exists; keeping its password."
 else
-  echo "ℹ️  Seed user '$COCO_USERNAME' already exists; resetting its password."
+  kcadm update "users/$user_uuid" -r "$REALM" \
+    -s email="$COCO_EMAIL" \
+    -s firstName="$COCO_FIRST_NAME" \
+    -s lastName="$COCO_LAST_NAME" \
+    -s emailVerified=true >/dev/null
+  # Clear VERIFY_PROFILE if an earlier login stopped there, but keep any
+  # UPDATE_PASSWORD action a legacy temporary seed still needs.
+  required_actions=$(kcadm get "users/$user_uuid" -r "$REALM" \
+    --fields requiredActions --format json)
+  required_actions=$(printf '%s' "$required_actions" | python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+print(json.dumps([a for a in data.get("requiredActions", []) if a != "VERIFY_PROFILE"]))
+')
+  kcadm update "users/$user_uuid" -r "$REALM" \
+    -s "requiredActions=$required_actions" >/dev/null
+  if [[ "$KEEP_PASSWORD" == true ]]; then
+    echo "ℹ️  Seed user '$COCO_USERNAME' already exists; keeping its password."
+  else
+    echo "ℹ️  Seed user '$COCO_USERNAME' already exists; resetting its password."
+  fi
 fi
 
 if [[ "$user_created" == true || "$KEEP_PASSWORD" != true ]]; then
