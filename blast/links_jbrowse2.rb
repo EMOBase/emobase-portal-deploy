@@ -101,7 +101,10 @@ module SequenceServer
 
       # JBrowse2 is served by the portal itself, not by the species
       # deployment, so link to the portal's public origin. The species
-      # deployment serves JBrowse2 under /jbrowse/.
+      # deployment proxies /blast/ on its own origin and embeds this page in
+      # an iframe; genomebrowser-link.js turns a click into a navigation of
+      # that site's /genomebrowser page. The URL here is the fallback for the
+      # standalone portal and for pages where the script did not load.
       base_url = ENV.fetch('PUBLIC_SERVER', '').sub(%r{/+\z}, '')
       url = "#{base_url}/jbrowse/?config=data/config.json"
       url += "&assembly=#{encode(assembly)}"
@@ -114,6 +117,7 @@ module SequenceServer
         order: 1,
         title: 'Genome Browser',
         url: url,
+        class: 'jbrowse-link',
         icon: 'fa-search-plus'
       }
     end
