@@ -458,6 +458,7 @@ if [[ "${EMOBASE_CLI:-}" != "1" ]]; then
   >&2 echo "Next:"
   >&2 echo "  1. Make sure emobase-infra is running (docker compose up -d --wait there)."
   >&2 echo "  2. Start Keycloak, then create the portal realm with its origin:"
+  >&2 echo "       ../infra/scripts/create-database.sh keycloak"
   >&2 echo "       docker compose up -d --wait keycloak"
   >&2 echo "       ./scripts/create-realm.sh \\"
   >&2 echo "         --realm ${KEYCLOAK_REALM} --origin ${PUBLIC_SERVER} \\"

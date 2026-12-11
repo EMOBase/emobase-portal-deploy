@@ -108,10 +108,11 @@ Unattended:
 Create the portal database and realm once infra is healthy:
 
 ```bash
+../infra/scripts/create-database.sh keycloak
+../infra/scripts/create-database.sh emobase_genomics
+
 # The portal owns Keycloak; start it before creating the realm.
 docker compose up -d --wait keycloak
-
-../infra/scripts/create-database.sh emobase_genomics
 
 ./scripts/create-realm.sh \
   --realm "$(grep '^KEYCLOAK_REALM=' .env | cut -d= -f2-)" \
