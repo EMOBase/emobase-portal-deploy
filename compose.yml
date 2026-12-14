@@ -23,7 +23,6 @@ x-genomics-environment: &genomics-environment
   # Shared Elasticsearch from emobase-infra. The portal has no local instance.
   EMOBASE_GENOMICS_ELASTICSEARCH__ADDRESSES: http://elasticsearch:9200
   EMOBASE_GENOMICS_ELASTICSEARCH__INDEX_PREFIX: ${EMOBASE_GENOMICS_ELASTICSEARCH__INDEX_PREFIX:-genomics}
-  EMOBASE_GENOMICS_BLAST__DISPLAY_NAME: ${EMOBASE_GENOMICS_BLAST__DISPLAY_NAME:-EMOBase}
   EMOBASE_GENOMICS_BLAST__CONTAINER_NAME: ${BLAST_CONTAINER_NAME:-emobase-portal-blast}
 
 services:
@@ -195,7 +194,9 @@ services:
 
   # ── BLAST (SequenceServer) ───────────────────────────────────────────────
   blast:
-    image: wurmlab/sequenceserver:latest
+    # Pinned: blast/version_filter.rb patches SequenceServer internals
+    # (Database.all / Database.ids), so a silent upstream bump could break it.
+    image: wurmlab/sequenceserver:v3.2.0
     # The upstream image is published for linux/amd64 only.
     platform: linux/amd64
     container_name: ${BLAST_CONTAINER_NAME:-emobase-portal-blast}
@@ -224,14 +225,22 @@ services:
           echo '<script src="/blast/js/genomebrowser-link.js?v=1" defer></script>' \
             >> /sequenceserver/views/report.erb
         fi
-        sequenceserver -r /opt/links_jbrowse2.rb
+        sequenceserver -r /opt/emobase.rb
     environment:
       PUBLIC_SERVER: ${PUBLIC_SERVER}
       JBROWSE_CONFIG: /jbrowse2/data/config.json
+      # Where version_filter.rb reads .default-version and the v{id}a{...}
+      # databases. Matches the blast-data mount and the genomics DBPath.
+      EMOBASE_BLAST_DB_PATH: /db
     volumes:
       - blast-data:/db/
+      # Single -r entry point for the extensions below (the config key is
+      # single-valued).
+      - ./blast/emobase.rb:/opt/emobase.rb:ro
       # Adds the "Genome Browser" link to hits from *-genome databases.
       - ./blast/links_jbrowse2.rb:/opt/links_jbrowse2.rb:ro
+      # Serves only the selected Database Version's databases.
+      - ./blast/version_filter.rb:/opt/version_filter.rb:ro
       # Redirects a click on that link to the embedding species site.
       - ./blast/genomebrowser-link.js:/sequenceserver/public/js/genomebrowser-link.js:ro
       # Read-only access to the assembly/track IDs in JBrowse2's config.json.

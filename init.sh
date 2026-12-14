@@ -392,7 +392,6 @@ KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD}
 # ── EMOBase Genomics ────────────────────────────────────────────────────────
 # The portal writes only genomics-* indices in the shared Elasticsearch.
 EMOBASE_GENOMICS_ELASTICSEARCH__INDEX_PREFIX=genomics
-EMOBASE_GENOMICS_BLAST__DISPLAY_NAME=EMOBase
 
 # Must match the blast service container_name in compose.yml. Workers use it to
 # restart SequenceServer after rebuilding BLAST databases.

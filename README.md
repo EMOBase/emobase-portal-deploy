@@ -126,22 +126,10 @@ Silicon/Rosetta requirement.
 
 ## BLAST integration
 
-`blast/links_jbrowse2.rb` adds a **Genome Browser** link to hits from a
-`*-genome` nucleotide database. It opens JBrowse2 at the hit coordinates with a
-temporary BLAST-hit track; the assembly comes from the database name
-(`v2a4-genome` → `v2a4`). Protein/RNA hits and mixed searches get no link.
-
-The link points at the portal's `/jbrowse/` as a fallback. Species deployments
-proxy `/blast/` on their own origin and embed the page in an iframe;
-`blast/genomebrowser-link.js` turns a click into a navigation of that site's
-`/genomebrowser` page in the current tab, carrying the location, assembly,
-selected tracks and temporary hit track (`sessionTracks`).
-
-Databases are built from a release by the genomics workers, written to the
-`blast-data` volume, and loaded by restarting the `blast` container. That is why
-the workers mount the Docker socket and `BLAST_CONTAINER_NAME` must match the
-`blast` service. Check `/blast/searchdata.json` to see what SequenceServer has
-loaded; an empty list explains a `502` or empty results.
+SequenceServer is proxied at `/blast/`. Its databases are built by the
+genomics workers, written to the `blast-data` volume, and loaded by restarting
+the `blast` container. Version scoping, the Genome Browser link, the image pin
+and troubleshooting are covered in [BLAST.md](BLAST.md).
 
 ## Updating the portal
 
