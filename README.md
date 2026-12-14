@@ -143,6 +143,29 @@ the workers mount the Docker socket and `BLAST_CONTAINER_NAME` must match the
 `blast` service. Check `/blast/searchdata.json` to see what SequenceServer has
 loaded; an empty list explains a `502` or empty results.
 
+SequenceServer itself has no version concept, so `blast/version_filter.rb`
+adds one (loaded through `blast/emobase.rb` with `-r`):
+
+- The species site resolves the selected Database Version and puts
+  `?version=<numeric id>` on the BLAST iframe URL, the same way
+  `/genomebrowser` resolves its assembly.
+- The extension scopes `/searchdata.json` and the databases accepted on `POST`
+  to that version, read from the `v{versionID}a{assemblyID}` database name.
+- A `blast-version` cookie (`Path=/blast`) carries the id across a reload and
+  the redirect to a job page, where the query string is gone.
+- With no `?version=` and no cookie, it uses `.default-version`, written by the
+  worker when it promotes a release.
+- Databases whose files no longer exist are hidden, so deleting a version or
+  assembly takes effect without a container restart.
+
+Every released version keeps its databases (they are no longer deleted when a
+new default is promoted), so older versions stay BLASTable. The makeblastdb
+title follows JBrowse2's assembly label: `v2 — Tribolium castaneum Genome`.
+
+The `blast` image is pinned to `wurmlab/sequenceserver:v3.2.0` because the
+extension patches `Database.all` / `Database.ids`; bump it together with the
+extension and re-run the BLAST smoke test.
+
 ## Updating the portal
 
 The [deployment guide](https://github.com/EMOBase/emobase-docs/blob/main/DEPLOYMENT.md)
