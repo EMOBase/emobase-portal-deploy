@@ -15,7 +15,7 @@ species sites, `emobase-deploy`.
 > It covers infrastructure, the portal plus `emobase-deploy`, and the URL
 > hand-off between them. The quick start below is the portal half. Day-2 tasks
 > are in [Operations](https://github.com/EMOBase/emobase-docs/blob/main/OPERATIONS.md)
-> and backups in [Backups](https://github.com/EMOBase/emobase-docs/blob/main/BACKUP.md).
+> and backups in [Backups](BACKUP.md) and the [cross-repo backup guide](https://github.com/EMOBase/emobase-docs/blob/main/BACKUP.md).
 
 ## Services
 

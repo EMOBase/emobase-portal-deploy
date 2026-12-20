@@ -38,3 +38,15 @@ EMOBASE_CLI=1 ./init.sh --yes   # summary only
 ```
 
 Pass the options this checkout needs (`--infra-dir`, `--local`, and so on).
+
+## Backups
+
+`scripts/backup-files.sh` backs up only what this stack owns on disk and cannot
+regenerate: `PUBLIC_DATA_DIR`, the configuration and the JBrowse2 `config.json`.
+It does not touch the databases or Elasticsearch (emobase-infra owns and backs
+those up) nor the JBrowse2 and BLAST volumes (rebuilt from the uploads). Read
+`config.json` under the shared flock on `/web/data/.jbrowse-config.lock`, like
+every other reader or writer of it. When you change what is backed up, update
+`BACKUP.md` and test against a running stack: a backup, a second run to see the
+hardlinks and retention (`--keep`), and a restore into a scratch folder compared
+with `diff -r`.
