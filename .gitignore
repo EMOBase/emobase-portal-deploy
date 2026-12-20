@@ -4,3 +4,6 @@
 # Runtime data (uploads, version files, assembly images)
 data/public/*
 !data/public/.gitignore
+
+# Local backups written by scripts/backup-files.sh
+backups/
