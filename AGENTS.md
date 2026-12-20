@@ -50,3 +50,8 @@ every other reader or writer of it. When you change what is backed up, update
 `BACKUP.md` and test against a running stack: a backup, a second run to see the
 hardlinks and retention (`--keep`), and a restore into a scratch folder compared
 with `diff -r`.
+
+`scripts/install-backup-cron.sh` installs the weekly job and must stay idempotent.
+It owns the line after its `# emobase-backup:portal` marker and nothing else;
+test it against a fake `crontab` (print, install twice, custom and bad schedule,
+remove, empty crontab).

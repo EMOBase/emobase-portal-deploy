@@ -33,12 +33,20 @@ config cannot be read from the running `genomicsworker-1`, or if `config.json`
 is not valid JSON.
 
 The uploads change only when an admin uploads a data version, so weekly is
-enough. Run it by hand after an upload or before a migration. Schedule it:
+enough. Run it by hand after an upload or before a migration. Install the
+weekly job (Sunday 03:30, the server's time zone) as the user that owns the
+checkout:
 
-```cron
-MAILTO=you@example.org
-30 3 * * 0 cd /path/to/portal && ./scripts/backup-files.sh >> backups/backup-files.log 2>&1
+```bash
+./scripts/install-backup-cron.sh                      # install or update
+./scripts/install-backup-cron.sh --schedule "30 4 * * 0"
+./scripts/install-backup-cron.sh --print              # show only
+./scripts/install-backup-cron.sh --remove
 ```
+
+It is safe to run again: it replaces its own entry, adopts one added by hand and
+leaves every other crontab line alone. To get failures by mail, add a
+`MAILTO=you@example.org` line with `crontab -e`.
 
 For a second copy on another machine, set
 `BACKUP_RSYNC_TARGET=user@host:/path` in `.env` (key-based SSH). The files
