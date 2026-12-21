@@ -192,6 +192,15 @@ unless EMOBase.const_defined?(:ROUTES_PATCHED, false)
     requested = nil unless requested.match?(/\A\d+\z/)
 
     selected = nil
+    # TODO(blast): an explicit ?version=N that exists in genomics but has no
+    # BLAST database files yet falls through to the cookie/.default-version
+    # below and serves another version's databases. A requested numeric version
+    # should stay selected even when no databases are present (so Database.all
+    # is empty and the page shows "not ready" instead of the wrong version).
+    # Deferred: current versions all have BLAST databases built. Revisit when
+    # adding/deleting versions or if BLAST DB files can be missing temporarily.
+    # See emobase-blast-version-fallback-2026-12-21 note in the workspace plan
+    # directory for the proposed fix and test cases.
     if requested && EMOBase.available?(requested)
       selected = requested
       EMOBase.set_cookie(response, requested)
