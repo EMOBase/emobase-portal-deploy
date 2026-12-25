@@ -1,9 +1,15 @@
 # BLAST integration
 
-SequenceServer is proxied at `/blast/`. Databases are built from a release by
-the genomics workers, written to the `blast-data` volume, and loaded by
-restarting the `blast` container. That is why the workers mount the Docker
-socket and `BLAST_CONTAINER_NAME` must match the `blast` service.
+SequenceServer is proxied at `/blast/`. Databases are built per uploaded file
+by the genomics workers, written to the `blast-data` volume, and published
+into SequenceServer's in-memory database list through `blast/databases.rb`
+(`PUT /_emobase/databases/:name`), without restarting the container.
+
+`blast/emobase.rb` loads three extensions with `-r`:
+
+- `version_filter.rb` selects one Database Version per request.
+- `databases.rb` provides the internal publish/unpublish registry.
+- `links_jbrowse2.rb` adds the Genome Browser link.
 
 ## Version scoping
 
@@ -39,9 +45,9 @@ The version comes from the database name, `v{versionID}a{assemblyID}-{type}`.
   therefore also stores it in a `blast-version` cookie (`Path=/blast`,
   `HttpOnly`, `SameSite=Lax`), which the extension reads when the query is
   gone.
-- With neither, the extension reads `.default-version`, written by the worker
-  after a release. If that file is missing, or points to a version with no
-  databases, it lists every version.
+- With neither, the extension reads `.default-version`, written by
+  `ReleaseVersion` when setting the default version. If that file is missing,
+  or points to a version with no databases, it lists every version.
 
 The cookie is per browser and per origin. Two visitors, or two species on
 different hosts, do not share it. It is a navigation fallback, not shared
@@ -49,15 +55,21 @@ server state.
 
 ## Database lifecycle
 
-- A release builds one database per assembly and type with the genomics worker
-  (`makeblastdb`), then restarts the blast container so SequenceServer rescans
-  `/db`.
-- Every released version keeps its databases. Promoting a new default no
-  longer deletes the previous version's files, so older versions stay
-  BLASTable. Deleting a version (or an assembly) still removes its databases.
+- Uploading a blastable file (`genomic.fna`, `protein.faa`, `rna.fna`) runs
+  `makeblastdb` in the genomics worker, then enqueues `BLAST:PUBLISH`, which
+  calls `PUT /_emobase/databases/<name>` on the internal registry. The
+  endpoint runs `blastdbcmd -db /db/<name> -metadata` and atomically updates
+  one entry in `Database.collection`; no container restart is needed.
+- `/release` only switches the default Database Version and writes
+  `.default-version`; it does not touch BLAST.
+- Every version keeps its databases. Promoting a new default no longer
+  deletes the previous version's files, so older versions stay BLASTable.
+- Deleting an assembly or version removes the database files and calls the
+  batch `DELETE /_emobase/databases` endpoint best-effort to drop their
+  in-memory entries; `present?` also hides files that are gone.
 - Titles are `{version} — {assembly} {type}`, for example
-  `v0.0.3 — icTriCast1.1 Genome`. Existing databases keep their old title
-  until that version is rebuilt.
+  `v0.0.3 — icTriCast1.1 Genome`. Re-uploading a file rebuilds the database and
+  updates its title via `PUT`.
 
 ## Genome Browser link
 
@@ -84,7 +96,10 @@ image together with the extension and re-run the BLAST check in
 - `GET /blast/searchdata.json` lists the databases SequenceServer loaded. With
   a version selected, only that version's databases appear. An empty list
   explains a `502` or empty results.
-- A version's databases appear only after the worker restarts the blast
-  container, which happens when every BLAST job for the release is done.
+- A version's databases appear after `BLAST:PUBLISH` succeeds for the uploaded
+  file; check `GET /_emobase/databases` inside the `blast` container or
+  `GET /blast/searchdata.json` when troubleshooting.
+- Public requests to `/blast/_emobase/...` return 404 by design; the registry
+  is reachable only on the internal Docker network.
 - On Apple Silicon, the amd64 SequenceServer image needs Rosetta; see
   [DEVELOPMENT.md](DEVELOPMENT.md#blast-on-apple-silicon).

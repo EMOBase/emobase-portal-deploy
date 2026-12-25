@@ -69,7 +69,7 @@ module EMOBase
       SequenceServer::Database.all.map(&:id)
     end
 
-    # Written by emobase-genomics finalizeBlastRelease. Used only when the
+    # Written by emobase-genomics ReleaseVersion. Used only when the
     # request carries neither ?version= nor a valid cookie (e.g. the portal's
     # own /blast/ URL, which has no Astro page to resolve a version).
     def default_version

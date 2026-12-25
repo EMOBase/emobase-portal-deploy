@@ -127,9 +127,10 @@ Silicon/Rosetta requirement.
 ## BLAST integration
 
 SequenceServer is proxied at `/blast/`. Its databases are built by the
-genomics workers, written to the `blast-data` volume, and loaded by restarting
-the `blast` container. Version scoping, the Genome Browser link, the image pin
-and troubleshooting are covered in [BLAST.md](BLAST.md).
+genomics workers as files are uploaded, written to the `blast-data` volume, and
+published into SequenceServer's in-memory list without restarting the
+container. Version scoping, the Genome Browser link, the image pin and
+troubleshooting are covered in [BLAST.md](BLAST.md).
 
 ## Updating the portal
 
