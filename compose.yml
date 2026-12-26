@@ -195,7 +195,7 @@ services:
   blast:
     # Pinned: blast/version_filter.rb patches SequenceServer internals
     # (Database.all / Database.ids), so a silent upstream bump could break it.
-    image: wurmlab/sequenceserver:v3.2.0
+    image: ${BLAST_IMAGE:-wurmlab/sequenceserver:v3.2.0}
     # The upstream image is published for linux/amd64 only.
     platform: linux/amd64
     container_name: emobase-portal-blast

@@ -55,6 +55,9 @@ server state.
 
 ## Database lifecycle
 
+- A fresh deployment starts with an empty `/db`; `databases.rb` lets
+  SequenceServer start with an empty collection instead of waiting for input or
+  exiting, and the first `BLAST:PUBLISH` adds the first database.
 - Uploading a blastable file (`genomic.fna`, `protein.faa`, `rna.fna`) runs
   `makeblastdb` in the genomics worker, then enqueues `BLAST:PUBLISH`, which
   calls `PUT /_emobase/databases/<name>` on the internal registry. The
@@ -88,8 +91,9 @@ selected tracks and temporary hit track (`sessionTracks`).
 
 The `blast` image is pinned to `wurmlab/sequenceserver:v3.2.0` because the
 extension patches `Database.all` and `BLAST::Job#validate_databases`. Bump the
-image together with the extension and re-run the BLAST check in
-`scripts/smoke-test.sh`.
+image together with the extension and re-run `./e2e/run.sh` (or
+`BLAST_IMAGE=<candidate> ./e2e/run.sh` before changing the default) and the
+BLAST check in `scripts/smoke-test.sh`.
 
 ## Troubleshooting
 
