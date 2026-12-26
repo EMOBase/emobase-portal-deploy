@@ -102,6 +102,21 @@ unless SequenceServer::Routes.respond_to?(:before) && SequenceServer::Routes.res
   raise 'blast/databases.rb: SequenceServer::Routes no longer exposes routes; update the extension for this SequenceServer version'
 end
 
+# SequenceServer normally exits (or prompts in a terminal) when database_dir is
+# empty at startup. A fresh deployment starts with an empty /db and receives
+# databases later through the registry, so let it start with an empty collection.
+module SequenceServerEmptyDatabase
+  private
+
+  def init_database
+    super
+  rescue SequenceServer::NO_BLAST_DATABASE_FOUND
+    SequenceServer::Database.collection = []
+  end
+end
+
+SequenceServer.singleton_class.prepend(SequenceServerEmptyDatabase)
+
 # Internal POST/PUT/DELETE routes carry no browser CSRF token; nginx blocks
 # public access to /_emobase/, so only internal services can call them.
 Rack::Csrf.prepend(Module.new do
