@@ -1,0 +1,97 @@
+# Throwaway infrastructure and isolation overrides for e2e/run.sh.
+#
+# Used with compose.yml (and compose.local.yml when testing local image
+# builds). run.sh creates EMOBASE_INFRA_NETWORK and uses a unique project name,
+# so this stack can run next to a real deployment.
+
+services:
+  fe:
+    container_name: !reset null
+    restart: "no"
+
+  genomicsservice:
+    container_name: !reset null
+    restart: "no"
+    environment:
+      EMOBASE_GENOMICS_KEYCLOAK__DEV_BYPASS_AUTH: "true"
+
+  genomicsworker-1:
+    container_name: !reset null
+    restart: "no"
+
+  genomicsworker-2:
+    container_name: !reset null
+    restart: "no"
+
+  keycloak:
+    container_name: !reset null
+    restart: "no"
+    # The e2e tests bypass Keycloak auth; include it only with
+    # E2E_WITH_KEYCLOAK=1 to keep the test stack light.
+    profiles:
+      - keycloak
+
+  nginx:
+    container_name: !reset null
+    restart: "no"
+
+  blast:
+    container_name: !reset null
+    restart: "no"
+
+  setup-jbrowse2-web:
+    container_name: !reset null
+    restart: "no"
+
+  migrate-genomics-db:
+    container_name: !reset null
+    restart: "no"
+
+  migrate-genomics-es:
+    container_name: !reset null
+    restart: "no"
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_ROOT_HOST: "%"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./e2e/init-db.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin status -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks:
+      emobase-infra:
+        aliases:
+          - mysql
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.4
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: ${ELASTICSEARCH_JAVA_OPTS:--Xms512m -Xmx512m}
+    mem_limit: ${ELASTICSEARCH_MEM_LIMIT:-2g}
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' >/dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+    networks:
+      emobase-infra:
+        aliases:
+          - elasticsearch
+
+volumes:
+  mysql-data:
+  es-data:

@@ -49,4 +49,5 @@ docker run --rm --platform linux/amd64 alpine sh -c 'ls -l /proc/1/exe'
 ```
 
 The BLAST result link and database lifecycle are described in
-[BLAST.md](BLAST.md).
+[BLAST.md](BLAST.md). Run the end-to-end tests with `./e2e/run.sh`; see
+[e2e/README.md](e2e/README.md), including how to try a new `BLAST_IMAGE`.

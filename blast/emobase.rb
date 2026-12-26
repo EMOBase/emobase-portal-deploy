@@ -3,3 +3,4 @@
 # from here and start the server with `-r /opt/emobase.rb`.
 require '/opt/links_jbrowse2'
 require '/opt/version_filter'
+require '/opt/databases'

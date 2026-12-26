@@ -23,7 +23,8 @@ x-genomics-environment: &genomics-environment
   # Shared Elasticsearch from emobase-infra. The portal has no local instance.
   EMOBASE_GENOMICS_ELASTICSEARCH__ADDRESSES: http://elasticsearch:9200
   EMOBASE_GENOMICS_ELASTICSEARCH__INDEX_PREFIX: ${EMOBASE_GENOMICS_ELASTICSEARCH__INDEX_PREFIX:-genomics}
-  EMOBASE_GENOMICS_BLAST__CONTAINER_NAME: ${BLAST_CONTAINER_NAME:-emobase-portal-blast}
+  # Internal BLAST database registry endpoint (served by blast/databases.rb).
+  EMOBASE_GENOMICS_BLAST__DATABASES_URL: ${EMOBASE_GENOMICS_BLAST__DATABASES_URL:-http://blast:4567/_emobase/databases}
 
 services:
   # ── Frontend web UI (Astro SSR) ──────────────────────────────────────────
@@ -104,8 +105,8 @@ services:
       - emobase-infra
 
   # ── Genomics job workers ─────────────────────────────────────────────────
-  # Workers run JBrowse2/BLAST setup scripts and restart the blast container
-  # after rebuilding databases, hence the Docker socket mount.
+  # Workers run JBrowse2/BLAST setup scripts and publish built databases to the
+  # blast container's internal registry endpoint.
   genomicsworker-1:
     <<: *genomics-service
     container_name: emobase-portal-genomicsworker-1
@@ -115,7 +116,6 @@ services:
       - ${PUBLIC_DATA_DIR}/emobase-genomics:/app/public/uploads
       - jbrowse2-data:/web/
       - blast-data:/db/
-      - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - default
       - emobase-infra
@@ -129,7 +129,6 @@ services:
       - ${PUBLIC_DATA_DIR}/emobase-genomics:/app/public/uploads
       - jbrowse2-data:/web/
       - blast-data:/db/
-      - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - default
       - emobase-infra
@@ -196,10 +195,10 @@ services:
   blast:
     # Pinned: blast/version_filter.rb patches SequenceServer internals
     # (Database.all / Database.ids), so a silent upstream bump could break it.
-    image: wurmlab/sequenceserver:v3.2.0
+    image: ${BLAST_IMAGE:-wurmlab/sequenceserver:v3.2.0}
     # The upstream image is published for linux/amd64 only.
     platform: linux/amd64
-    container_name: ${BLAST_CONTAINER_NAME:-emobase-portal-blast}
+    container_name: emobase-portal-blast
     restart: unless-stopped
     tty: true
     mem_limit: 1g
@@ -241,6 +240,8 @@ services:
       - ./blast/links_jbrowse2.rb:/opt/links_jbrowse2.rb:ro
       # Serves only the selected Database Version's databases.
       - ./blast/version_filter.rb:/opt/version_filter.rb:ro
+      # Internal REST registry for publishing/unpublishing one BLAST database.
+      - ./blast/databases.rb:/opt/databases.rb:ro
       # Redirects a click on that link to the embedding species site.
       - ./blast/genomebrowser-link.js:/sequenceserver/public/js/genomebrowser-link.js:ro
       # Read-only access to the assembly/track IDs in JBrowse2's config.json.

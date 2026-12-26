@@ -44,8 +44,8 @@ check() {
 }
 
 # BLAST has no databases in a fresh deployment, and SequenceServer does not
-# serve the UI until at least one database exists. That is expected before the
-# first release, so only warn unless STRICT_BLAST=1 is set.
+# serve the UI until at least one database is published. That is expected
+# before the first upload, so only warn unless STRICT_BLAST=1 is set.
 soft_check() {
   local path="$1" code
   code="$(curl -sS -o "$tmp" -w '%{http_code}' --max-time 20 "$BASE$path" || true)"
@@ -76,6 +76,8 @@ check "${KEYCLOAK_PUBLIC_URL}/realms/${KEYCLOAK_REALM}"
 # JBrowse2 static entrypoint, and BLAST (soft until data exists)
 check /jbrowse/ 200
 soft_check /blast/
+# Internal BLAST database registry is never publicly reachable.
+check /blast/_emobase/databases 404
 
 if [[ "$fail" -ne 0 ]]; then
   echo
