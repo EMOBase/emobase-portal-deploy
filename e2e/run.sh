@@ -137,6 +137,19 @@ compose() {
   fi
 }
 
+remove_work_dir() {
+  [[ -n "${WORK_DIR:-}" && -d "$WORK_DIR" ]] || return 0
+  rm -rf "$WORK_DIR" 2>/dev/null && return 0
+  # Containers run as root and create root-owned files in the bind-mounted
+  # uploads dir; remove them from inside a throwaway container.
+  docker run --rm -v "$WORK_DIR:/work" --entrypoint sh mysql:8.0 \
+    -c 'find /work -mindepth 1 -delete' >/dev/null 2>&1 || true
+  rm -rf "$WORK_DIR" 2>/dev/null || true
+  if [[ -d "$WORK_DIR" ]]; then
+    echo "E2E: could not fully remove $WORK_DIR" >&2
+  fi
+}
+
 cleanup() {
   local code=$?
   set +e
@@ -154,9 +167,8 @@ cleanup() {
     compose down -v --remove-orphans --timeout 10 >/dev/null 2>&1
     docker network rm "$NETWORK" >/dev/null 2>&1
   fi
-  if [[ $code -eq 0 ]]; then
-    rm -rf "$WORK_DIR"
-  fi
+  remove_work_dir
+  return "$code"
 }
 trap cleanup EXIT
 
