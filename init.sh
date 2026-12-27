@@ -402,11 +402,7 @@ EMOBASE_GENOMICS_ELASTICSEARCH__INDEX_PREFIX=genomics
 #   * vX.Y.Z       tagged release
 #   * <branch>     latest build of that branch (useful while a feature is
 #                  not merged yet)
-#
-# The multi-species genomics work is merged into the \`dev\` branch. Every push
-# to dev publishes :dev automatically. Switch to :main (or a release tag) once
-# it is merged into the release branch.
-EMOBASE_GENOMICS_IMAGE=ghcr.io/emobase/emobase-genomics:dev
+EMOBASE_GENOMICS_IMAGE=ghcr.io/emobase/emobase-genomics:main
 EMOBASE_PORTAL_WEB_IMAGE=ghcr.io/emobase/emobase-portal-web:main
 
 # Local image build instead of pulling from GHCR:
